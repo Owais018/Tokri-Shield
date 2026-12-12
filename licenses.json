@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-12T15:41:19.631Z",
+  "graceDays": 7,
+  "sites": {
+    "ahmedabadhandloom-in": {
+      "company": "Ahmedabad Handloom Co.",
+      "plan": "Growth (₹5,999/yr)",
+      "expires": "2027-07-20",
+      "status": "active"
+    },
+    "suratsilk-in": {
+      "company": "Surat Silk Exports",
+      "plan": "Starter (₹2,999/yr)",
+      "expires": "2026-12-09",
+      "status": "grace"
+    },
+    "rajkotauto-in": {
+      "company": "Rajkot Auto Portal",
+      "plan": "Agency (₹11,999/yr)",
+      "expires": "2026-11-28",
+      "status": "expired"
+    }
+  }
+}

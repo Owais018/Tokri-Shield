@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1120">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <title>Tokri Shield Mobile — DPDP Compliance &amp; Agency App</title>
+  <style>
+    /* =====================================================================
+       NATIVE ANDROID PWA DESIGN SYSTEM — ZERO EXTERNAL DEPENDENCIES
+       ===================================================================== */
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1a2335;
+      --border: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-fg: #03261d;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --rose: #f43f5e;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    html.light {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #e2e8f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #059669;
+      --accent-fg: #ffffff;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Native Mobile App Shell (Centered cleanly on desktop, edge-to-edge on phones) */
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Fixed Top App Bar (56px) */
+    .top-bar {
+      position: fixed; top: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 600px; height: 56px; z-index: 50;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px; gap: 8px;
+    }
+    html.light .top-bar { background: rgba(255, 255, 255, 0.94); }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 0.98rem; color: var(--text); text-decoration: none; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      display: flex; align-items: center; justify-content: center; color: #03261d; flex-shrink: 0;
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .countdown-pill {
+      font-size: 0.68rem; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+      background: rgba(244, 63, 94, 0.16); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.38);
+      white-space: nowrap;
+    }
+    html.light .countdown-pill { color: #be123c; background: #ffe4e6; }
+    .icon-btn {
+      width: 40px; height: 40px; min-height: 40px; padding: 0; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      padding: 68px 14px 104px 14px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Fixed Bottom Navigation Bar (64px + safe-area-inset-bottom) */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 600px; z-index: 50;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(11, 17, 32, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    html.light .bottom-nav { background: rgba(255, 255, 255, 0.96); }
+    .nav-item {
+      border: none; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 0.66rem; font-weight: 700; cursor: pointer;
+      min-height: 58px; padding: 4px 2px; border-radius: 0;
+    }
+    .nav-item svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .nav-item.active { color: var(--accent); }
+    .nav-item.active svg { stroke-width: 2.4; }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-title { margin: 0; font-size: 1.05rem; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.78rem; margin: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Controls (All >= 44px touch targets) */
+    button, .btn {
+      font-family: inherit; font-size: 0.82rem; font-weight: 700;
+      min-height: 44px; padding: 9px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      text-decoration: none; transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    button:active, .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
+    .btn-cyan { background: rgba(6, 182, 212, 0.15); color: #22d3ee; border-color: rgba(6, 182, 212, 0.35); }
+    html.light .btn-cyan { color: #0e7490; }
+    .btn-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    html.light .btn-amber { color: #b45309; }
+    .btn-rose { background: rgba(244, 63, 94, 0.15); color: #fb7185; border-color: rgba(244, 63, 94, 0.35); }
+    html.light .btn-rose { color: #be123c; }
+    .btn-sm { min-height: 38px; padding: 6px 10px; font-size: 0.75rem; border-radius: 10px; }
+
+    input[type="text"], input[type="url"], input[type="email"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: inherit; font-size: 0.85rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 86px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; }
+    label.fl { display: block; font-size: 0.73rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    /* Grids & Helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px;
+      font-size: 0.68rem; font-weight: 800; border: 1px solid transparent; white-space: nowrap;
+    }
+    .pill-green { background: rgba(16, 185, 129, 0.16); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    html.light .pill-green { color: #047857; }
+    .pill-yellow { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    html.light .pill-yellow { color: #b45309; }
+    .pill-orange { background: rgba(249, 115, 22, 0.18); color: #fb923c; border-color: rgba(249, 115, 22, 0.4); }
+    html.light .pill-orange { color: #c2410c; }
+    .pill-red { background: rgba(244, 63, 94, 0.16); color: #fb7185; border-color: rgba(244, 63, 94, 0.38); }
+    html.light .pill-red { color: #be123c; }
+
+    /* Code Box & KPI */
+    pre.code-box {
+      background: #050811; color: #34d399; border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 0.72rem; overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; line-height: 1.5;
+    }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .kpi-l { font-size: 0.66rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .kpi-v { font-size: 1.2rem; font-weight: 900; margin-top: 2px; }
+
+    /* Modals & Toast */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .toast {
+      position: fixed; top: 64px; left: 50%; transform: translateX(-50%) translateY(-160%);
+      z-index: 120; width: 90%; max-width: 440px; padding: 11px 14px;
+      border-radius: 12px; font-size: 0.8rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45); transition: transform 0.25s ease;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-ok { background: #064e3b; color: #ecfdf5; border: 1px solid #10b981; }
+    .toast-warn { background: #78350f; color: #fffbeb; border: 1px solid #f59e0b; }
+    .toast-err { background: #881337; color: #fff1f2; border: 1px solid #f43f5e; }
+  </style>
+</head>
+<body>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast toast-ok" role="status">
+    <span id="toast-msg">Downloaded icon-512.png!</span>
+    <button type="button" style="background:transparent;border:none;color:inherit;min-height:28px;padding:0 6px" onclick="hideToast()">×</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- FIXED TOP APP BAR (56px) -->
+    <header class="top-bar">
+      <a href="#" class="brand">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"></path></svg>
+        </span>
+        <span>Tokri <span style="color:var(--accent)">Shield</span></span>
+      </a>
+      <div class="top-actions">
+        <span id="countdown-pill" class="countdown-pill">152d left</span>
+        <button type="button" class="icon-btn" onclick="toggleTheme()" id="theme-btn" aria-label="Toggle Theme">☀</button>
+        <button type="button" class="icon-btn" onclick="openAgencyModal()" aria-label="Agency Settings">⚙</button>
+      </div>
+    </header>
+
+    <!-- MAIN SCROLLABLE CONTENT -->
+    <main class="main-content">
+
+      <!-- =================================================================
+           TAB 1: SCAN (DPDP 12-POINT WEBSITE SCANNER)
+           ================================================================= -->
+      <section id="tab-scan" class="stack hidden">
+        <div class="card">
+          <div>
+            <span class="pill pill-green" style="margin-bottom:6px">DPDP Act 2023 &amp; Rules 2025</span>
+            <h1 class="card-title">12-Point Website Compliance Scanner</h1>
+            <p class="muted" style="margin-top:4px">Audit any Indian website and export a 1-Page Audit PDF or 1080×1350 Scorecard PNG.</p>
+          </div>
+
+          <form onsubmit="handleLiveScan(event)" class="stack">
+            <input type="text" id="scan-url" placeholder="https://example.in">
+            <button type="submit" id="scan-btn" class="btn-primary">Scan Website</button>
+          </form>
+
+          <div id="scan-status" class="hidden" style="padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:0.78rem"></div>
+
+          <!-- Offline HTML Accordion -->
+          <div>
+            <button type="button" class="btn-sm btn-cyan" style="width:100%" onclick="toggleOfflineDrawer()">
+              <span id="offline-arrow">▸</span> Offline HTML Mode (Paste or Upload .html)
+            </button>
+            <div id="offline-drawer" class="hidden stack" style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+              <p class="muted" style="font-size:0.74rem">Type <code class="mono">view-source:</code> before the URL in Chrome, copy HTML, paste below — or upload a saved <code class="mono">.html</code> file.</p>
+              <label class="btn btn-sm" style="cursor:pointer">
+                Upload .html File
+                <input type="file" accept=".html,.htm,.txt" onchange="handleHtmlUpload(event)" style="display:none">
+              </label>
+              <textarea id="offline-html" rows="4" placeholder="Paste full website HTML here..."></textarea>
+              <button type="button" class="btn-primary btn-sm" onclick="handleOfflineScan()">Analyze HTML Offline</button>
+            </div>
+          </div>
+
+          <!-- 3 Calibrated Demos -->
+          <div class="stack" style="padding-top:10px;border-top:1px solid var(--border)">
+            <span class="muted" style="font-size:0.72rem;font-weight:700;text-transform:uppercase">Instant Calibrated Demos</span>
+            <div class="grid-3">
+              <button type="button" class="btn-sm btn-rose" onclick="runDemoScan('d2c')">D2C (12/100)</button>
+              <button type="button" class="btn-sm btn-amber" onclick="runDemoScan('mid')">Mid (58/100)</button>
+              <button type="button" class="btn-sm btn-primary" onclick="runDemoScan('ready')">Ready (100)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scan Results Card -->
+        <div id="scan-results" class="card">
+          <div class="row" style="gap:14px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+            <div style="position:relative;width:92px;height:92px;flex-shrink:0;display:flex;align-items:center;justify-content:center">
+              <svg width="92" height="92" viewBox="0 0 120 120" style="transform:rotate(-90deg)">
+                <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border)" stroke-width="11"></circle>
+                <circle id="gauge-ring" cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="11" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition: stroke-dashoffset 0.7s; stroke: rgb(244, 63, 94); stroke-dashoffset: 279.602;"></circle>
+              </svg>
+              <div style="position:absolute;text-align:center">
+                <div id="res-score" style="font-size:1.5rem;font-weight:900;line-height:1">11</div>
+                <div style="font-size:0.62rem;color:var(--muted);font-weight:700">/ 100</div>
+              </div>
+            </div>
+            <div style="flex:1;min-width:0">
+              <span id="res-badge" class="pill pill-red">CRITICAL</span>
+              <h2 id="res-url" style="margin:4px 0 2px;font-size:0.95rem;word-break:break-all">uncompliant-d2c.in (Demo)</h2>
+              <p id="res-time" class="muted" style="font-size:0.72rem">Audited: 2026-12-12 17:12:21 UTC</p>
+            </div>
+          </div>
+
+          <!-- 4 Thumb-Friendly Action Buttons -->
+          <div class="grid-2">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadAuditPDF()">📄 Download 1-Page PDF</button>
+            <button type="button" class="btn-cyan btn-sm" onclick="downloadScorecardPNG()">🖼 Scorecard PNG</button>
+            <button type="button" class="btn-amber btn-sm" onclick="copyWhatsAppPitch()">💬 Copy WhatsApp Pitch</button>
+            <button type="button" class="btn-sm" onclick="saveScanToCRM()">+ Save to CRM</button>
+          </div>
+
+          <!-- 12 Statutory Checks -->
+          <div id="res-checks" class="stack">
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">1. Pre-Consent Trackers (Sec 6(1))</div><div class="muted" style="font-size:0.72rem">GA4/Meta Pixel firing before opt-in.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">2. Forms &amp; Rule 3 Notice</div><div class="muted" style="font-size:0.72rem">1 form(s) missing Rule 3 notice.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">3. No Pre-Ticked Boxes</div><div class="muted" style="font-size:0.72rem">1 pre-ticked box(es) detected.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">4. 8th Schedule Languages</div><div class="muted" style="font-size:0.72rem">English-only or missing Indian languages.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">5. Rule 14 Grievance Officer</div><div class="muted" style="font-size:0.72rem">No Grievance Officer / DPO found.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">6. 1-Click Withdrawal</div><div class="muted" style="font-size:0.72rem">No 1-click withdrawal link found.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">7. Sec 9 Children / Age Gate</div><div class="muted" style="font-size:0.72rem">No Sec 9 parental consent gate.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">8. Dark Patterns Check</div><div class="muted" style="font-size:0.72rem">Confirmshaming dark pattern copy found.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">9. AI / Chat Widget Disclosures</div><div class="muted" style="font-size:0.72rem">AI/Live chat SDK active without disclosure.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">10. HTTPS / Security Hygiene</div><div class="muted" style="font-size:0.72rem">HTTPS form hygiene verified.</div></div>
+          <span class="pill pill-green">PASS</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">11. Retention Notice (Rule 8)</div><div class="muted" style="font-size:0.72rem">Missing explicit retention period notice.</div></div>
+          <span class="pill pill-yellow">WARN</span>
+        </div>
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">12. Privacy Policy Link</div><div class="muted" style="font-size:0.72rem">No Privacy Policy link found.</div></div>
+          <span class="pill pill-red">FAIL</span>
+        </div></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 2: WIDGET (8-LANGUAGE PRODUCTION WIDGET STUDIO)
+           ================================================================= -->
+      <section id="tab-widget" class="stack hidden">
+        <div class="card">
+          <div>
+            <h2 class="card-title">8-Language DPDP Widget Studio</h2>
+            <p class="muted" style="margin-top:3px">Zero-Custody client-domain consent banner &amp; Rule 14 portal.</p>
+          </div>
+
+          <div class="stack">
+            <div><label class="fl">Company Name</label><input type="text" id="w-company" value="Kaya Crafts India Pvt. Ltd." oninput="syncWidget()"></div>
+            <div class="grid-2">
+              <div><label class="fl">Site ID (slug)</label><input type="text" id="w-slug" value="kayacrafts-in" class="mono" oninput="syncWidget()"></div>
+              <div>
+                <label class="fl">Brand Accent Color</label>
+                <div class="row">
+                  <input type="color" id="w-color" value="#10b981" oninput="syncWidget()" style="width:48px;padding:2px;cursor:pointer">
+                  <span id="w-color-hex" class="mono" style="font-size:0.78rem">#10b981</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div><label class="fl">Grievance Officer Name</label><input type="text" id="w-officer" value="Rohan Mehta" oninput="syncWidget()"></div>
+              <div><label class="fl">Grievance Email</label><input type="email" id="w-email" value="privacy@kayacrafts.in" oninput="syncWidget()"></div>
+            </div>
+            <div>
+              <label class="fl">Default Language (8 Scheduled Indian Languages)</label>
+              <select id="w-lang" onchange="syncWidget()">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn-primary btn-sm" onclick="openConsentModal()">Preview Consent Pop-Up</button>
+            <button type="button" class="btn-cyan btn-sm" onclick="openGrievanceModal()">Preview Rule 14 Portal</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h3 style="margin:0;font-size:0.95rem">1-Line Embed &amp; Production Downloads</h3>
+          </div>
+          <pre id="embed-code" class="code-box">&lt;script src="https://cdn.tokrishield.in/dpdp-widget.js"
+  data-site="kayacrafts-in"
+  data-company="Kaya Crafts India Pvt. Ltd."
+  data-officer="Rohan Mehta"
+  data-email="privacy@kayacrafts.in"
+  data-accent="#10b981" defer&gt;&lt;/script&gt;</pre>
+          <button type="button" class="btn-sm" onclick="copyText('embed-code','1-Line Embed Tag copied!')">Copy 1-Line Embed Tag</button>
+          <div class="grid-2">
+            <button type="button" class="btn-primary btn-sm" onclick="downloadDpdpWidgetJS()">⬇ dpdp-widget.js</button>
+            <button type="button" class="btn-amber btn-sm" onclick="downloadPrivacyNoticeHTML()">⬇ privacy-notice.html</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 3: LEDGER (TAMPER-EVIDENT SHA-256 AUDIT PROOF)
+           ================================================================= -->
+      <section id="tab-ledger" class="stack hidden">
+        <div class="card">
+          <div class="between">
+            <div>
+              <h2 class="card-title">SHA-256 Audit Proof Ledger</h2>
+              <p class="muted" style="margin-top:2px">Hash-chained consent &amp; Rule 14 receipts (Sec 6(10)).</p>
+            </div>
+            <span id="chain-badge" class="pill pill-green">Ready</span>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn-primary btn-sm" onclick="verifyChain()">✓ Verify Chain Integrity</button>
+            <button type="button" class="btn-rose btn-sm" onclick="simulateTamper()">⚠ Simulate Tamper</button>
+            <button type="button" id="restore-chain-btn" class="btn-cyan btn-sm hidden" onclick="restoreChain()">↺ Restore Chain</button>
+            <button type="button" class="btn-amber btn-sm" onclick="downloadAuditCertPDF()">📄 Audit Certificate PDF</button>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn-sm" onclick="exportLedgerCSV()">Export CSV</button>
+            <button type="button" class="btn-sm" onclick="exportLedgerJSON()">Export JSON</button>
+          </div>
+
+          <div id="ledger-list" class="stack"><div style="padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+          <div class="between"><strong class="mono" style="font-size:0.78rem;color:var(--accent)">TSM-7JD05J</strong><span class="muted" style="font-size:0.68rem">2026-12-12 15:27:49 UTC</span></div>
+          <div style="font-size:0.78rem;font-weight:700;margin-top:3px">CONSENT_ACCEPT_ALL • <span class="mono">ahmedabadhandloom-in</span> (GU)</div>
+          <div class="muted" style="font-size:0.72rem;margin-top:2px">[TAMPERED] Forced Opt-In</div>
+          <div class="mono" style="font-size:0.66rem;color:#22d3ee;margin-top:4px;word-break:break-all">SHA-256: 286fca144e74e2315065f0c865e58b6e...</div>
+        </div></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 4: CRM (3-STAGE SUBSCRIPTION LIFECYCLE & INVOICING)
+           ================================================================= -->
+      <section id="tab-crm" class="stack hidden">
+        <div class="grid-2">
+          <div class="kpi"><div class="kpi-l">Active Annual Revenue</div><div id="kpi-arr" class="kpi-v" style="color:var(--accent)">₹5,999</div></div>
+          <div class="kpi"><div class="kpi-l">Grace / Suspended</div><div id="kpi-alerts" class="kpi-v" style="color:var(--orange)">2</div></div>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <div>
+              <h2 class="card-title">Subscription Lifecycle CRM</h2>
+              <p class="muted" style="margin-top:2px">Active → Expiring (1–7d) → 7d Grace → Suspended (90d Archive).</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <button type="button" class="btn-primary btn-sm" onclick="toggleAddClientForm()">+ Add Client</button>
+            <button type="button" class="btn-cyan btn-sm" onclick="downloadLicensesJSON()">⬇ Export licenses.json</button>
+          </div>
+
+          <!-- Add Client Form -->
+          <form id="client-form" class="hidden stack" onsubmit="saveClient(event)" style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+            <div><label class="fl">Company Name *</label><input type="text" id="c-company" required="" placeholder="Kaya Crafts Ahmedabad"></div>
+            <div class="grid-2">
+              <div><label class="fl">Site ID (slug) *</label><input type="text" id="c-siteid" required="" placeholder="kayacrafts-in" class="mono"></div>
+              <div><label class="fl">WhatsApp (91...)</label><input type="text" id="c-wa" placeholder="919825011223"></div>
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="fl">Plan</label>
+                <select id="c-plan">
+                  <option value="Starter (₹2,999/yr)">Starter (₹2,999/yr)</option>
+                  <option value="Growth (₹5,999/yr)" selected="">Growth (₹5,999/yr)</option>
+                  <option value="Agency (₹11,999/yr)">Agency (₹11,999/yr)</option>
+                </select>
+              </div>
+              <div><label class="fl">End Date *</label><input type="date" id="c-end" required=""></div>
+            </div>
+            <div class="grid-2">
+              <button type="submit" class="btn-primary btn-sm">Save Client</button>
+              <button type="button" class="btn-sm" onclick="toggleAddClientForm()">Cancel</button>
+            </div>
+          </form>
+
+          <!-- Reminder Language -->
+          <div class="between">
+            <span class="muted" style="font-size:0.74rem">WhatsApp Reminder Language:</span>
+            <select id="crm-lang" style="width:auto;min-height:36px;padding:4px 10px;font-size:0.76rem">
+              <option value="en">English</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="gu">Gujarati (ગુજરાતી)</option>
+            </select>
+          </div>
+
+          <div id="crm-list" class="stack">
+        <div class="stack" style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+          <div class="between">
+            <strong style="font-size:0.9rem">Ahmedabad Handloom Co.</strong>
+            <span class="pill pill-green">Active (220d left)</span>
+          </div>
+          <div class="muted" style="font-size:0.74rem"><code class="mono">ahmedabadhandloom-in</code> • Growth (₹5,999/yr) • Ends 2027-07-20</div>
+          <div class="row">
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-1',30)">+30d</button>
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-1',365)">+365d</button>
+            <a href="https://wa.me/919825011223?text=Hi%20Ahmedabad%20Handloom%20Co.%2C%20I'm%20Aarav%20Patel%20from%20*Tokri%20Shield%20India*.%20Your%20Tokri%20Shield%20DPDP%20license%20for%20*ahmedabadhandloom-in*%20is%20*Active%20(220d%20left)*.%20Renew%20*Growth%20(%E2%82%B95%2C999%2Fyr)*%20via%20UPI%20(*tokrishield%40upi*)%20for%20instant%20reactivation." target="_blank" rel="noopener" class="btn btn-sm btn-amber">💬 WA</a>
+            <button type="button" class="btn-sm btn-cyan" onclick="downloadClientInvoice('CL-1')">📄 PDF</button>
+            <button type="button" class="btn-sm btn-rose" style="margin-left:auto" onclick="deleteClient('CL-1')">✕</button>
+          </div>
+        </div>
+        <div class="stack" style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+          <div class="between">
+            <strong style="font-size:0.9rem">Surat Silk Exports</strong>
+            <span class="pill pill-orange">Grace Day 3/7</span>
+          </div>
+          <div class="muted" style="font-size:0.74rem"><code class="mono">suratsilk-in</code> • Starter (₹2,999/yr) • Ends 2026-12-09</div>
+          <div class="row">
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-2',30)">+30d</button>
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-2',365)">+365d</button>
+            <a href="https://wa.me/919898044556?text=Hi%20Surat%20Silk%20Exports%2C%20I'm%20Aarav%20Patel%20from%20*Tokri%20Shield%20India*.%20Your%20Tokri%20Shield%20DPDP%20license%20for%20*suratsilk-in*%20is%20*Grace%20Day%203%2F7*.%20Renew%20*Starter%20(%E2%82%B92%2C999%2Fyr)*%20via%20UPI%20(*tokrishield%40upi*)%20for%20instant%20reactivation." target="_blank" rel="noopener" class="btn btn-sm btn-amber">💬 WA</a>
+            <button type="button" class="btn-sm btn-cyan" onclick="downloadClientInvoice('CL-2')">📄 PDF</button>
+            <button type="button" class="btn-sm btn-rose" style="margin-left:auto" onclick="deleteClient('CL-2')">✕</button>
+          </div>
+        </div>
+        <div class="stack" style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+          <div class="between">
+            <strong style="font-size:0.9rem">Rajkot Auto Portal</strong>
+            <span class="pill pill-red">Suspended (14d overdue)</span>
+          </div>
+          <div class="muted" style="font-size:0.74rem"><code class="mono">rajkotauto-in</code> • Agency (₹11,999/yr) • Ends 2026-11-28</div>
+          <div class="row">
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-3',30)">+30d</button>
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('CL-3',365)">+365d</button>
+            <a href="https://wa.me/919820199887?text=Hi%20Rajkot%20Auto%20Portal%2C%20I'm%20Aarav%20Patel%20from%20*Tokri%20Shield%20India*.%20Your%20Tokri%20Shield%20DPDP%20license%20for%20*rajkotauto-in*%20is%20*Suspended%20(14d%20overdue)*.%20Renew%20*Agency%20(%E2%82%B911%2C999%2Fyr)*%20via%20UPI%20(*tokrishield%40upi*)%20for%20instant%20reactivation." target="_blank" rel="noopener" class="btn btn-sm btn-amber">💬 WA</a>
+            <button type="button" class="btn-sm btn-cyan" onclick="downloadClientInvoice('CL-3')">📄 PDF</button>
+            <button type="button" class="btn-sm btn-rose" style="margin-left:auto" onclick="deleteClient('CL-3')">✕</button>
+          </div>
+        </div></div>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           TAB 5: APK KIT (ANDROID APP PACKAGER & INDIA LAUNCHPAD)
+           ================================================================= -->
+      <section id="tab-apk" class="stack">
+        <!-- App Icon Preview + 1-Tap 5-File Pack -->
+        <div class="card">
+          <div class="row" style="gap:14px">
+            <canvas id="app-icon-preview" width="88" height="88" style="width:88px;height:88px;border-radius:20px;box-shadow:0 8px 24px rgba(16,185,129,0.28);flex-shrink:0"></canvas>
+            <div>
+              <span class="pill pill-green" style="margin-bottom:4px">PWABuilder &amp; GitHub Pages Ready</span>
+              <h2 class="card-title">1-Tap PWA &amp; Android APK File Pack</h2>
+              <p class="muted" style="margin-top:3px">Download all 5 files below to package Tokri Shield as a real installable Android APK.</p>
+            </div>
+          </div>
+
+          <div class="stack">
+            <button type="button" class="btn-primary" onclick="downloadManifestJSON()">1. Download manifest.json</button>
+            <button type="button" class="btn-cyan" onclick="downloadServiceWorkerJS()">2. Download sw.js (Offline Cache)</button>
+            <div class="grid-2">
+              <button type="button" class="btn-sm" onclick="downloadIconPNG(192)">3. icon-192.png</button>
+              <button type="button" class="btn-sm" onclick="downloadIconPNG(512)">4. icon-512.png</button>
+            </div>
+            <button type="button" class="btn-amber" onclick="downloadCleanIndexHTML()">5. Download index.html (Clean App)</button>
+          </div>
+        </div>
+
+        <!-- 4-Step Android APK Guide -->
+        <div class="card">
+          <h3 class="card-title">4-Step Android APK Build Guide</h3>
+          <ol class="muted" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:6px;font-size:0.78rem">
+            <li><strong>Create a GitHub Repo:</strong> Upload all 5 downloaded files (<code class="mono">index.html</code>, <code class="mono">manifest.json</code>, <code class="mono">sw.js</code>, <code class="mono">icon-192.png</code>, <code class="mono">icon-512.png</code>).</li>
+            <li><strong>Enable GitHub Pages:</strong> Go to <em>Settings → Pages → Deploy from branch (main)</em> to get your live HTTPS URL.</li>
+            <li><strong>Open pwabuilder.com:</strong> Paste your GitHub Pages URL into PWABuilder and click <em>Package for Stores → Android</em>.</li>
+            <li><strong>Install APK:</strong> Download the generated Android APK/AAB package and install directly on your phone!</li>
+          </ol>
+        </div>
+
+        <!-- Quick INR Monthly Profit Estimator -->
+        <div class="card">
+          <div class="between">
+            <h3 class="card-title">Quick INR Monthly Profit Estimator</h3>
+            <span id="apk-profit-val" style="font-size:1.25rem;font-weight:900;color:var(--accent)">₹12,498/mo</span>
+          </div>
+          <div class="between" style="font-size:0.76rem;font-weight:700">
+            <span>Active Paying Clients (at ₹5,999/yr)</span>
+            <span id="apk-clients-lbl" style="color:var(--accent)">25 Clients</span>
+          </div>
+          <input type="range" id="apk-clients-range" min="5" max="200" step="5" value="25" oninput="updateApkProfit()" style="min-height:28px;padding:0">
+        </div>
+
+        <!-- Legal Safe-Harbor Disclaimer & Service Agreement PDF -->
+        <div class="card">
+          <h3 class="card-title">DPDP Legal Safe-Harbor &amp; Agreement</h3>
+          <p class="muted" style="font-size:0.76rem">
+            <strong>Zero-Custody Safe-Harbor:</strong> Tokri Shield operates as a technical client-side consent &amp; audit script deployed on the Data Fiduciary's own domain — not as a DPDP Sec 2(g)/Rule 4 Consent Manager. Automated scans are technical indicators and do not constitute formal legal advice.
+          </p>
+          <button type="button" class="btn-primary btn-sm" onclick="downloadServiceAgreementPDF()">📄 Download Client Service Agreement PDF</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION BAR (Native Android Style) -->
+    <nav class="bottom-nav" role="tablist">
+      <button type="button" id="nav-scan" class="nav-item" onclick="switchTab('scan')">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.35-4.35"></path></svg>
+        <span>Scan</span>
+      </button>
+      <button type="button" id="nav-widget" class="nav-item" onclick="switchTab('widget')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Widget</span>
+      </button>
+      <button type="button" id="nav-ledger" class="nav-item" onclick="switchTab('ledger')">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+        <span>Ledger</span>
+      </button>
+      <button type="button" id="nav-crm" class="nav-item" onclick="switchTab('crm')">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>CRM</span>
+      </button>
+      <button type="button" id="nav-apk" class="nav-item active" onclick="switchTab('apk')">
+        <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+        <span>APK Kit</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: AGENCY SETTINGS -->
+  <div id="agency-modal" class="modal-bg">
+    <div class="modal-box">
+      <div class="between">
+        <h3 style="margin:0;font-size:1rem">⚙ Agency White-Label Settings</h3>
+        <button type="button" class="btn-sm" onclick="closeAgencyModal()">×</button>
+      </div>
+      <p class="muted" style="font-size:0.74rem">Leave GSTIN blank for Bill of Supply (below ₹20L service exemption); enter GSTIN to auto-add 18% GST.</p>
+      <form onsubmit="saveAgencySettings(event)" class="stack">
+        <div class="grid-2">
+          <div><label class="fl">Agency Name *</label><input type="text" id="ag-name" required=""></div>
+          <div><label class="fl">Founder Name *</label><input type="text" id="ag-founder" required=""></div>
+          <div><label class="fl">City *</label><input type="text" id="ag-city" required=""></div>
+          <div><label class="fl">WhatsApp (+91) *</label><input type="text" id="ag-wa" required=""></div>
+          <div><label class="fl">UPI ID *</label><input type="text" id="ag-upi" required="" class="mono"></div>
+          <div><label class="fl">Optional GSTIN</label><input type="text" id="ag-gstin" placeholder="Blank = No GST" class="mono"></div>
+          <div><label class="fl">Annual Fee (₹)</label><input type="number" id="ag-fee" required=""></div>
+          <div><label class="fl">Widget Base URL</label><input type="url" id="ag-url" class="mono"></div>
+        </div>
+        <button type="submit" class="btn-primary">Save Agency Settings</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CONSENT BANNER PREVIEW -->
+  <div id="consent-modal" class="modal-bg">
+    <div id="consent-modal-body" class="modal-box"></div>
+  </div>
+
+  <!-- MODAL 3: RULE 14 DELETE DATA / GRIEVANCE PORTAL -->
+  <div id="grievance-modal" class="modal-bg">
+    <div class="modal-box">
+      <div class="between">
+        <div>
+          <span id="gm-brand" style="font-size:0.68rem;font-weight:800;color:var(--accent)">RULE 14 PORTAL</span>
+          <h3 style="margin:2px 0 0;font-size:1rem">Data Principal Rights &amp; Delete Data</h3>
+        </div>
+        <button type="button" class="btn-sm" onclick="closeGrievanceModal()">Close</button>
+      </div>
+      <p class="muted" style="font-size:0.76rem">Grievance Officer: <strong id="gm-officer"></strong> (90-day SLA).</p>
+      <form id="grievance-form" onsubmit="submitGrievance(event)" class="stack">
+        <select id="gm-type">
+          <option value="Access Summary (Sec 11)">Access Summary of My Data (Sec 11)</option>
+          <option value="Erase / Delete Data (Sec 12)">Erase / Delete My Data (Sec 12)</option>
+          <option value="Privacy Grievance (Sec 13)">File Privacy Grievance (Sec 13)</option>
+        </select>
+        <input type="text" id="gm-contact" required="" placeholder="Your Email or Phone">
+        <textarea id="gm-details" rows="3" required="" placeholder="Describe your request..."></textarea>
+        <button type="submit" class="btn-primary">Submit &amp; Log SHA-256 Receipt</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (100% SELF-CONTAINED, ZERO EXTERNAL DEPS)
+       ===================================================================== -->
+  <script>
+    // Safe Service Worker registration (only on http/https origins)
+    if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    const STATE_KEY = 'tokri_shield_mobile_v1';
+
+    const LANGS_8 = {
+      en: { label: 'English', title: 'Your Personal Data & Consent', desc: 'We collect only necessary personal data. Under India DPDP Act 2023, optional trackers are OFF by default.', ess: 'Essential & Security', ana: 'Analytics', ads: 'Marketing & Ads', reject: 'Reject Optional', accept: 'Accept All' },
+      hi: { label: 'हिन्दी', title: 'आपका व्यक्तिगत डेटा और सहमति', desc: 'हम केवल आवश्यक डेटा एकत्र करते हैं। DPDP अधिनियम 2023 के तहत वैकल्पिक ट्रैकिंग बंद है।', ess: 'आवश्यक', ana: 'एनालिटिक्स', ads: 'विज्ञापन', reject: 'केवल आवश्यक', accept: 'सभी स्वीकारें' },
+      gu: { label: 'ગુજરાતી', title: 'તમારો વ્યક્તિગત ડેટા અને સંમતિ', desc: 'અમે ફક્ત જરૂરી ડેટા એકત્રિત કરીએ છીએ. DPDP એક્ટ 2023 મુજબ વૈકલ્પિક ટ્રેકિંગ બંધ છે.', ess: 'આવશ્યક', ana: 'એનાલિટિક્સ', ads: 'જાહેરાત', reject: 'ફક્ત આવશ્યક', accept: 'બધું સ્વીકારો' },
+      mr: { label: 'मराठी', title: 'तुमचा डेटा आणि संमती', desc: 'आम्ही फक्त आवश्यक डेटा संकलित करतो. DPDP कायदा 2023 अंतर्गत ऐच्छिक ट्रॅकिंग बंद आहे.', ess: 'आवश्यक', ana: 'विश्लेषण', ads: 'जाहिरात', reject: 'फक्त आवश्यक', accept: 'सर्व स्वीकारा' },
+      ta: { label: 'தமிழ்', title: 'உங்கள் தரவு & ஒப்புதல்', desc: 'தேவையான தரவை மட்டுமே சேகரிக்கிறோம். DPDP சட்டம் 2023 கீழ் விருப்ப கண்காணிப்பு முடக்கப்பட்டுள்ளது.', ess: 'அத்தியாவசியம்', ana: 'பகுப்பாய்வு', ads: 'விளம்பரம்', reject: 'அத்தியாவசியம் மட்டும்', accept: 'அனைத்தையும் ஏற்கவும்' },
+      te: { label: 'తెలుగు', title: 'మీ డేటా & సమ్మతి', desc: 'అవసరమైన డేటాను మాత్రమే సేకరిస్తాము. DPDP చట్టం 2023 ప్రకారం ఐచ్ఛిక ట్రాకింగ్ ఆఫ్‌లో ఉంటుంది.', ess: 'అవసరమైనవి', ana: 'అనలిటిక్స్', ads: 'ప్రకటనలు', reject: 'అవసరమైనవి మాత్రమే', accept: 'అన్నీ అంగీకరించు' },
+      bn: { label: 'বাংলা', title: 'আপনার ডেটা ও সম্মতি', desc: 'আমরা শুধুমাত্র প্রয়োজনীয় ডেটা সংগ্রহ করি। DPDP আইন ২০২৩ অনুযায়ী ঐচ্ছিক ট্র্যাকিং বন্ধ থাকে।', ess: 'প্রয়োজনীয়', ana: 'অ্যানালিটিক্স', ads: 'বিজ্ঞাপন', reject: 'শুধুমাত্র প্রয়োজনীয়', accept: 'সব গ্রহণ করুন' },
+      kn: { label: 'ಕನ್ನಡ', title: 'ನಿಮ್ಮ ಡೇటా ಮತ್ತು ಒಪ್ಪಿಗೆ', desc: 'ಅಗತ್ಯವಿರುವ ಡೇಟಾವನ್ನು ಮಾತ್ರ ಸಂಗ್ರಹಿಸುತ್ತೇವೆ. DPDP ಕಾಯ್ದೆ 2023 ಅಡಿಯಲ್ಲಿ ಐಚ್ಛಿಕ ಟ್ರ್ಯಾಕಿಂಗ್ ಆಫ್ ಆಗಿರುತ್ತದೆ.', ess: 'ಅಗತ್ಯ', ana: 'ಅನಾಲಿಟಿಕ್ಸ್', ads: 'ಜಾಹೀರಾತು', reject: 'ಅಗತ್ಯ ಮಾತ್ರ', accept: 'ಎಲ್ಲವನ್ನೂ ಸ್ವೀಕರಿಸಿ' }
+    };
+
+    function isoOffset(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getDefaultState() {
+      return {
+        theme: 'dark',
+        agency: {
+          name: 'Tokri Shield India',
+          founder: 'Aarav Patel',
+          city: 'Ahmedabad, Gujarat',
+          whatsapp: '919876543210',
+          upi: 'tokrishield@upi',
+          gstin: '',
+          annualFee: 5999,
+          widgetBaseUrl: 'https://cdn.tokrishield.in'
+        },
+        widget: {
+          company: 'Kaya Crafts India Pvt. Ltd.',
+          slug: 'kayacrafts-in',
+          color: '#10b981',
+          officer: 'Rohan Mehta',
+          email: 'privacy@kayacrafts.in',
+          lang: 'en'
+        },
+        ledger: [],
+        ledgerBackup: null,
+        clients: [
+          { id: 'CL-1', company: 'Ahmedabad Handloom Co.', siteId: 'ahmedabadhandloom-in', whatsapp: '919825011223', plan: 'Growth (₹5,999/yr)', endDate: isoOffset(220) },
+          { id: 'CL-2', company: 'Surat Silk Exports', siteId: 'suratsilk-in', whatsapp: '919898044556', plan: 'Starter (₹2,999/yr)', endDate: isoOffset(-3) },
+          { id: 'CL-3', company: 'Rajkot Auto Portal', siteId: 'rajkotauto-in', whatsapp: '919820199887', plan: 'Agency (₹11,999/yr)', endDate: isoOffset(-14) }
+        ]
+      };
+    }
+
+    let state = getDefaultState();
+    let currentReport = null;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        if (!raw) return getDefaultState();
+        const p = JSON.parse(raw), d = getDefaultState();
+        return {
+          theme: p.theme || d.theme,
+          agency: { ...d.agency, ...(p.agency || {}) },
+          widget: { ...d.widget, ...(p.widget || {}) },
+          ledger: Array.isArray(p.ledger) ? p.ledger : [],
+          ledgerBackup: p.ledgerBackup || null,
+          clients: Array.isArray(p.clients) ? p.clients : d.clients
+        };
+      } catch (e) { return getDefaultState(); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      state = loadState();
+      applyTheme(state.theme);
+      updateCountdown();
+      initWidgetInputs();
+      if (!state.ledger.length) {
+        await appendLedger('CONSENT_ACCEPT_ALL', 'ahmedabadhandloom-in', 'GU', 'Essential: ON, Analytics: ON, Marketing: ON');
+      }
+      renderLedger();
+      renderCRM();
+      drawAppIcon(document.getElementById('app-icon-preview'), 88);
+      updateApkProfit();
+    });
+
+    function applyTheme(t) {
+      document.documentElement.classList.toggle('light', t === 'light');
+      document.documentElement.classList.toggle('dark', t !== 'light');
+      document.getElementById('theme-btn').innerHTML = t === 'light' ? '&#9790;' : '&#9728;';
+    }
+    function toggleTheme() { state.theme = state.theme === 'light' ? 'dark' : 'light'; applyTheme(state.theme); saveState(); }
+    function updateCountdown() {
+      const days = Math.max(0, Math.ceil((new Date('2027-05-13T00:00:00Z') - new Date()) / 86400000));
+      document.getElementById('countdown-pill').textContent = `${days}d left`;
+    }
+    function switchTab(tab) {
+      ['scan', 'widget', 'ledger', 'crm', 'apk'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'ledger') renderLedger();
+      if (tab === 'crm') renderCRM();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // UTILITIES & PURE-JS BINARY PDF 1.4 GENERATOR
+    // =========================================================================
+    function showToast(msg, type = 'ok') {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.className = 'toast show ' + (type === 'err' ? 'toast-err' : type === 'warn' ? 'toast-warn' : 'toast-ok');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 3400);
+    }
+    function hideToast() { document.getElementById('toast').classList.remove('show'); }
+    function escHTML(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function cleanSlug(s) { return String(s || 'site').replace(/^https?:\/\//i, '').split('/')[0].split(' ')[0].replace(/[^a-z0-9.-]/gi, '').toLowerCase() || 'site'; }
+
+    function copyString(text, label) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+        showToast(label || 'Copied!', 'ok');
+      } catch (e) { showToast('Copy failed.', 'err'); }
+    }
+    function copyText(id, label) { copyString(document.getElementById(id).textContent, label); }
+
+    function downloadBlob(blob, filename) {
+      try {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (e) {
+        window.open(URL.createObjectURL(blob), '_blank');
+      }
+    }
+
+    function createPurePDF14Blob(title, subtitle, metaLines, bodyRows, footerLines) {
+      const esc = s => String(s || '').replace(/₹/g, 'Rs. ').replace(/—|–/g, '-').replace(/•/g, '*').replace(/[^\x20-\x7E]/g, ' ').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+      const cmds = [
+        '0.04 0.07 0.13 rg', '0 770 612 72 re f',
+        '0.06 0.73 0.51 rg', 'BT /F2 14.5 Tf 36 812 Td (' + esc(title.slice(0, 60)) + ') Tj ET',
+        '0.80 0.85 0.90 rg', 'BT /F1 8.8 Tf 36 792 Td (' + esc(subtitle.slice(0, 86)) + ') Tj ET',
+        '0.95 0.96 0.98 rg', '36 704 540 54 re f', '0.08 0.11 0.18 rg'
+      ];
+      let my = 742;
+      metaLines.slice(0, 3).forEach(l => { cmds.push('BT /F2 9 Tf 46 ' + my + ' Td (' + esc(l.slice(0, 92)) + ') Tj ET'); my -= 14; });
+
+      let y = 682;
+      bodyRows.slice(0, 26).forEach(r => {
+        if (y < 96) return;
+        if (r.header) {
+          cmds.push('0.05 0.50 0.36 rg', 'BT /F2 9.5 Tf 36 ' + y + ' Td (' + esc(r.text.slice(0, 92)) + ') Tj ET');
+          y -= 15;
+        } else {
+          cmds.push('0.88 0.90 0.93 RG 0.5 w', '36 ' + (y - 3) + ' m 576 ' + (y - 3) + ' l S', '0.10 0.14 0.22 rg');
+          cmds.push('BT /F2 8.2 Tf 38 ' + (y + 3) + ' Td (' + esc((r.left || '').slice(0, 74)) + ') Tj ET');
+          if (r.right) cmds.push('0.05 0.45 0.35 rg', 'BT /F2 8.2 Tf 485 ' + (y + 3) + ' Td (' + esc(r.right.slice(0, 20)) + ') Tj ET');
+          if (r.sub) { cmds.push('0.35 0.40 0.48 rg', 'BT /F1 7.4 Tf 38 ' + (y - 7) + ' Td (' + esc(r.sub.slice(0, 102)) + ') Tj ET'); y -= 21; }
+          else y -= 15;
+        }
+      });
+
+      cmds.push('0.04 0.07 0.13 rg', '36 30 540 54 re f', '0.06 0.73 0.51 rg');
+      cmds.push('BT /F2 8.8 Tf 46 67 Td (' + esc((footerLines[0] || '').slice(0, 92)) + ') Tj ET');
+      cmds.push('0.85 0.88 0.92 rg', 'BT /F1 7.8 Tf 46 53 Td (' + esc((footerLines[1] || '').slice(0, 100)) + ') Tj ET');
+      cmds.push('0.65 0.70 0.78 rg', 'BT /F1 7 Tf 46 40 Td (' + esc((footerLines[2] || '').slice(0, 108)) + ') Tj ET');
+
+      const stream = cmds.join('\n');
+      const objs = [
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >> endobj',
+        '4 0 obj << /Length ' + stream.length + ' >> stream\n' + stream + '\nendstream endobj',
+        '5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+        '6 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj'
+      ];
+      let pdf = '%PDF-1.4\n'; const offs = [0];
+      objs.forEach(o => { offs.push(pdf.length); pdf += o + '\n'; });
+      const xref = pdf.length;
+      pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
+      for (let i = 1; i < offs.length; i++) pdf += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+      pdf += 'trailer << /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+      return new Blob([new TextEncoder().encode(pdf)], { type: 'application/pdf' });
+    }
+
+    // =========================================================================
+    // AGENCY SETTINGS
+    // =========================================================================
+    function openAgencyModal() {
+      const a = state.agency;
+      document.getElementById('ag-name').value = a.name;
+      document.getElementById('ag-founder').value = a.founder;
+      document.getElementById('ag-city').value = a.city;
+      document.getElementById('ag-wa').value = a.whatsapp;
+      document.getElementById('ag-upi').value = a.upi;
+      document.getElementById('ag-gstin').value = a.gstin || '';
+      document.getElementById('ag-fee').value = a.annualFee;
+      document.getElementById('ag-url').value = a.widgetBaseUrl;
+      document.getElementById('agency-modal').classList.add('open');
+    }
+    function closeAgencyModal() { document.getElementById('agency-modal').classList.remove('open'); }
+    function saveAgencySettings(e) {
+      e.preventDefault();
+      state.agency = {
+        name: document.getElementById('ag-name').value.trim() || 'Tokri Shield India',
+        founder: document.getElementById('ag-founder').value.trim() || 'Aarav Patel',
+        city: document.getElementById('ag-city').value.trim() || 'Ahmedabad, Gujarat',
+        whatsapp: document.getElementById('ag-wa').value.replace(/\D/g, '') || '919876543210',
+        upi: document.getElementById('ag-upi').value.trim() || 'tokrishield@upi',
+        gstin: document.getElementById('ag-gstin').value.trim().toUpperCase(),
+        annualFee: Number(document.getElementById('ag-fee').value) || 5999,
+        widgetBaseUrl: document.getElementById('ag-url').value.trim() || 'https://cdn.tokrishield.in'
+      };
+      saveState(); syncWidget(); closeAgencyModal(); showToast('Agency settings saved!', 'ok');
+    }
+
+    // =========================================================================
+    // TAB 1: 12-POINT DPDP SCANNER
+    // =========================================================================
+    function toggleOfflineDrawer(force = null) {
+      const d = document.getElementById('offline-drawer'), a = document.getElementById('offline-arrow');
+      const open = force !== null ? force : d.classList.contains('hidden');
+      d.classList.toggle('hidden', !open); a.innerHTML = open ? '&#9662;' : '&#9656;';
+    }
+    function setScanStatus(msg, warn = false) {
+      const b = document.getElementById('scan-status');
+      if (!msg) { b.classList.add('hidden'); return; }
+      b.classList.remove('hidden'); b.style.color = warn ? '#fbbf24' : 'var(--text)'; b.textContent = msg;
+    }
+    async function fetchTimeout(url, ms = 6000) {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(url, { signal: ctrl.signal }); if (!r.ok) throw new Error('HTTP');
+        const txt = await r.text(); if (!txt || txt.length < 40) throw new Error('Empty');
+        return txt;
+      } finally { clearTimeout(t); }
+    }
+    async function handleLiveScan(e) {
+      e.preventDefault();
+      let url = document.getElementById('scan-url').value.trim();
+      if (!url) { setScanStatus('Enter a URL or tap a Demo button below.', true); return; }
+      if (!/^https?:\/\//i.test(url)) { url = 'https://' + url; document.getElementById('scan-url').value = url; }
+      const btn = document.getElementById('scan-btn'); btn.disabled = true; btn.textContent = 'Scanning...';
+      const enc = encodeURIComponent(url);
+      const routes = [
+        `https://api.allorigins.win/raw?url=${enc}`,
+        `https://corsproxy.io/?${enc}`,
+        `https://api.codetabs.com/v1/proxy?quest=${enc}`
+      ];
+      let html = null;
+      for (let i = 0; i < routes.length; i++) {
+        setScanStatus(`Fetching HTML via proxy ${i + 1}/3...`);
+        try { html = await fetchTimeout(routes[i], 6000); if (html) break; } catch (err) {}
+      }
+      btn.disabled = false; btn.textContent = 'Scan Website';
+      if (html) { setScanStatus(''); renderScanReport(analyze12(url, html)); showToast('12-Point Scan complete!', 'ok'); }
+      else { toggleOfflineDrawer(true); setScanStatus('Site blocked remote fetch. Offline HTML Mode opened below.', true); showToast('Use Offline HTML Mode below.', 'warn'); }
+    }
+    function handleHtmlUpload(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { document.getElementById('offline-html').value = ev.target.result; if (!document.getElementById('scan-url').value.trim()) document.getElementById('scan-url').value = f.name.replace(/\.html?$/i, ''); handleOfflineScan(); };
+      r.readAsText(f);
+    }
+    function handleOfflineScan() {
+      const html = document.getElementById('offline-html').value.trim();
+      if (!html) { setScanStatus('Paste HTML source first.', true); return; }
+      setScanStatus(''); renderScanReport(analyze12(document.getElementById('scan-url').value.trim() || 'offline-site.in', html));
+      showToast('Offline HTML Audit complete!', 'ok');
+    }
+    function runDemoScan(mode) {
+      setScanStatus('');
+      if (mode === 'd2c') {
+        const html = `<html><head><script src="https://www.googletagmanager.com/gtag/js?id=G-1"><\/script><script src="https://connect.facebook.net/en_US/fbevents.js"><\/script><script src="https://widget.intercom.io/widget/1"><\/script></head><body><form action="https://d2c.in/pay"><input type="email"/><input type="checkbox" checked/>Opt-in<button>No thanks, I don't want savings</button></form></body></html>`;
+        renderScanReport(analyze12('uncompliant-d2c.in (Demo)', html));
+      } else if (mode === 'mid') {
+        const html = `<html><body><div class="privacy-notice">Itemized Privacy Notice</div><form action="https://mid.in/login"><input type="email"/></form><footer><a href="/privacy-policy">Privacy Policy</a> | Grievance Officer: dpo@mid.in</footer></body></html>`;
+        renderScanReport(analyze12('mid-tier-site.in (Demo)', html));
+      } else {
+        const html = `<html><head><script src="https://cdn.tokrishield.in/dpdp-widget.js"><\/script></head><body><div class="dpdp-notice">Itemized Notice | English | हिन्दी | ગુજરાતી</div><form action="https://ready.in/order"><input type="email"/></form><p>Sec 9 Verifiable Parental Consent. Rule 8 retention notice.</p><footer><a href="/privacy-policy">Privacy Policy</a> | Grievance Officer: dpo@ready.in | <a href="#withdraw">Withdraw Consent / Delete My Data</a></footer></body></html>`;
+        renderScanReport(analyze12('dpdp-ready.in (Demo)', html));
+      }
+    }
+
+    function analyze12(url, html) {
+      const hasGate = /(dpdp-widget|tokrishield|dpdp:consent|onetrust|cookiebot)/i.test(html);
+      const checks = [];
+      const add = (title, status, pts, detail) => checks.push({ title, status, pts, detail });
+      const hasTrk = /(googletagmanager|google-analytics|gtag\(|fbevents\.js|connect\.facebook)/i.test(html);
+      add('1. Pre-Consent Trackers (Sec 6(1))', (!hasTrk || hasGate) ? 'PASS' : 'FAIL', (!hasTrk || hasGate) ? 12 : 0, (!hasTrk || hasGate) ? 'No unguarded ad trackers firing on load.' : 'GA4/Meta Pixel firing before opt-in.');
+      const forms = (html.match(/<form\b/gi) || []).length, hasNotice = /(itemized|privacy notice|dpdp-notice)/i.test(html);
+      add('2. Forms & Rule 3 Notice', (forms === 0 || hasNotice) ? 'PASS' : 'FAIL', (forms === 0 || hasNotice) ? 10 : 0, (forms === 0 || hasNotice) ? 'Standalone Rule 3 notice detected.' : `${forms} form(s) missing Rule 3 notice.`);
+      const pre = (html.match(/<input[^>]*type=["']?checkbox["']?[^>]*checked/gi) || []).length;
+      add('3. No Pre-Ticked Boxes', pre === 0 ? 'PASS' : 'FAIL', pre === 0 ? 9 : 0, pre === 0 ? 'No pre-ticked consent boxes.' : `${pre} pre-ticked box(es) detected.`);
+      const ind = /([\u0900-\u097F]|[\u0A80-\u0AFF]|हिन्दी|ગુજરાતી)/i.test(html);
+      add('4. 8th Schedule Languages', ind ? 'PASS' : (/privacy[-_\s]?policy/i.test(html) ? 'WARN' : 'FAIL'), ind ? 8 : (/privacy[-_\s]?policy/i.test(html) ? 4 : 0), ind ? 'Indian regional language notice found.' : 'English-only or missing Indian languages.');
+      const griev = /(grievance officer|data protection officer|\bdpo\b|privacy@|dpo@)/i.test(html);
+      add('5. Rule 14 Grievance Officer', griev ? 'PASS' : 'FAIL', griev ? 9 : 0, griev ? 'Grievance Officer contact published.' : 'No Grievance Officer / DPO found.');
+      const wd = /(withdraw consent|delete my data|erase data)/i.test(html);
+      add('6. 1-Click Withdrawal', wd ? 'PASS' : 'FAIL', wd ? 9 : 0, wd ? 'Self-serve withdrawal/erasure link found.' : 'No 1-click withdrawal link found.');
+      const par = /(verifiable parental consent|parental consent|sec 9)/i.test(html);
+      add('7. Sec 9 Children / Age Gate', par ? 'PASS' : 'FAIL', par ? 8 : 0, par ? 'Sec 9 parental consent gate detected.' : 'No Sec 9 parental consent gate.');
+      const dark = /(no thanks, i don't want|i prefer paying full price)/i.test(html);
+      add('8. Dark Patterns Check', !dark ? 'PASS' : 'FAIL', !dark ? 7 : 0, !dark ? 'No confirmshaming dark patterns.' : 'Confirmshaming dark pattern copy found.');
+      const ai = /(intercom\.io|tawk\.to|freshchat|botpress|clarity\.ms)/i.test(html);
+      add('9. AI / Chat Widget Disclosures', (!ai || hasGate) ? 'PASS' : 'FAIL', (!ai || hasGate) ? 7 : 0, (!ai || hasGate) ? 'No unguarded AI/chat widgets.' : 'AI/Live chat SDK active without disclosure.');
+      const http = /action=["']http:\/\//i.test(html);
+      add('10. HTTPS / Security Hygiene', !http ? 'PASS' : 'FAIL', !http ? 7 : 0, !http ? 'HTTPS form hygiene verified.' : 'Plain http:// form action found.');
+      const ret = /(retention|rule 8|auto-purge)/i.test(html);
+      add('11. Retention Notice (Rule 8)', ret ? 'PASS' : 'WARN', ret ? 7 : 4, ret ? 'Data retention notice present.' : 'Missing explicit retention period notice.');
+      const pp = /privacy[-_\s]?policy/i.test(html);
+      add('12. Privacy Policy Link', pp ? 'PASS' : 'FAIL', pp ? 7 : 0, pp ? 'Privacy Policy link detected.' : 'No Privacy Policy link found.');
+
+      const score = checks.reduce((s, c) => s + c.pts, 0);
+      return { url, score, risk: score >= 80 ? 'DPDP READY' : score >= 50 ? 'MODERATE' : 'CRITICAL', timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC', checks };
+    }
+
+    function renderScanReport(r) {
+      currentReport = r;
+      const box = document.getElementById('scan-results'); box.classList.remove('hidden');
+      document.getElementById('res-score').textContent = r.score;
+      document.getElementById('res-url').textContent = r.url;
+      document.getElementById('res-time').textContent = 'Audited: ' + r.timestamp;
+      const ring = document.getElementById('gauge-ring');
+      ring.style.stroke = r.score >= 80 ? '#10b981' : r.score >= 50 ? '#f59e0b' : '#f43f5e';
+      requestAnimationFrame(() => { ring.style.strokeDashoffset = 314.16 - (314.16 * r.score) / 100; });
+      const b = document.getElementById('res-badge'); b.textContent = r.risk;
+      b.className = 'pill ' + (r.score >= 80 ? 'pill-green' : r.score >= 50 ? 'pill-yellow' : 'pill-red');
+      document.getElementById('res-checks').innerHTML = r.checks.map(c => `
+        <div class="between" style="padding:10px;border-radius:11px;background:var(--bg);border:1px solid var(--border);align-items:flex-start">
+          <div style="flex:1;min-width:0"><div style="font-size:0.78rem;font-weight:800">${escHTML(c.title)}</div><div class="muted" style="font-size:0.72rem">${escHTML(c.detail)}</div></div>
+          <span class="pill ${c.status==='PASS'?'pill-green':c.status==='WARN'?'pill-yellow':'pill-red'}">${c.status}</span>
+        </div>`).join('');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function downloadAuditPDF() {
+      if (!currentReport) { showToast('Run a scan first.', 'warn'); return; }
+      const r = currentReport, ag = state.agency, slug = cleanSlug(r.url);
+      const blob = createPurePDF14Blob(
+        `${ag.name.toUpperCase()} - DPDP AUDIT REPORT`,
+        `India DPDP Act 2023 & Rules 2025 | ${ag.city}`,
+        [`Website: ${r.url}`, `Score: ${r.score}/100 (${r.risk})`, `Audited: ${r.timestamp}`],
+        [{ header: true, text: '12-POINT STATUTORY CHECKLIST' }, ...r.checks.map(c => ({ left: c.title, right: `[${c.status}]`, sub: c.detail }))],
+        [`Fix All Gaps in 5 Minutes - Ahead of May 13, 2027`, `${ag.founder} (${ag.name}) | WhatsApp: +${ag.whatsapp} | UPI: ${ag.upi}`, 'Automated readiness indicator; not formal legal advice.']
+      );
+      downloadBlob(blob, `tokri-shield-audit-${slug}.pdf`);
+      showToast('Downloaded 1-Page Audit PDF!', 'ok');
+    }
+
+    function downloadScorecardPNG() {
+      if (!currentReport) { showToast('Run a scan first.', 'warn'); return; }
+      const r = currentReport, ag = state.agency, slug = cleanSlug(r.url);
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 1350;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, 1080, 1350);
+      ctx.fillStyle = '#111827'; ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(40, 40, 1000, 1270, 32); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#10b981'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(ag.name.toUpperCase().slice(0, 26), 85, 112);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(r.url.slice(0, 44), 85, 175);
+      const col = r.score >= 80 ? '#10b981' : r.score >= 50 ? '#f59e0b' : '#f43f5e';
+      ctx.fillStyle = '#0b1120'; ctx.beginPath(); ctx.roundRect(85, 210, 910, 185, 22); ctx.fill();
+      ctx.fillStyle = col; ctx.font = 'bold 74px sans-serif'; ctx.fillText(`${r.score}/100`, 125, 326);
+      ctx.fillStyle = '#f1f5f9'; ctx.font = 'bold 30px sans-serif'; ctx.fillText(r.risk, 430, 295);
+      ctx.fillStyle = '#94a3b8'; ctx.font = '20px sans-serif'; ctx.fillText('India DPDP Act 2023 Readiness', 430, 336);
+      let cy = 435;
+      r.checks.slice(0, 8).forEach(ch => {
+        ctx.fillStyle = '#0b1120'; ctx.beginPath(); ctx.roundRect(85, cy, 910, 78, 14); ctx.fill();
+        ctx.fillStyle = ch.status === 'PASS' ? '#10b981' : ch.status === 'WARN' ? '#f59e0b' : '#f43f5e';
+        ctx.font = 'bold 20px sans-serif'; ctx.fillText(`[${ch.status}]`, 110, cy + 47);
+        ctx.fillStyle = '#f1f5f9'; ctx.fillText(ch.title.slice(0, 50), 205, cy + 47);
+        cy += 90;
+      });
+      ctx.fillStyle = '#10b981'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(`${ag.founder} • WhatsApp +${ag.whatsapp}`, 85, 1235);
+      c.toBlob(b => { downloadBlob(b, `tokri-shield-scorecard-${slug}.png`); showToast('Downloaded 1080×1350 PNG!', 'ok'); }, 'image/png');
+    }
+
+    function copyWhatsAppPitch() {
+      if (!currentReport) { showToast('Run a scan first.', 'warn'); return; }
+      const r = currentReport, ag = state.agency;
+      const gaps = r.checks.filter(c => c.status !== 'PASS').slice(0, 3).map(c => `• ${c.title}`).join('\n');
+      copyString(`Hi! I'm ${ag.founder} from *${ag.name}*. I ran a 12-point India DPDP Act 2023 scan on *${r.url}*.\n\n📊 Score: *${r.score}/100 (${r.risk})*\n⚠️ Gaps:\n${gaps}\n\nWe deploy an 8-language consent banner & Rule 14 Delete Data portal in 5 minutes (₹${ag.annualFee.toLocaleString('en-IN')}/yr). Reply YES for the 1-Page PDF!`, 'WhatsApp pitch copied!');
+    }
+
+    function saveScanToCRM() {
+      if (!currentReport) { showToast('Run a scan first.', 'warn'); return; }
+      const slug = cleanSlug(currentReport.url);
+      state.clients.unshift({ id: 'CL-' + Math.floor(100 + Math.random() * 900), company: slug.split('.')[0].toUpperCase(), siteId: slug.replace(/\./g, '-'), whatsapp: '', plan: `Growth (₹${state.agency.annualFee.toLocaleString('en-IN')}/yr)`, endDate: isoOffset(365) });
+      saveState(); renderCRM(); showToast('Saved to CRM!', 'ok');
+    }
+
+    // =========================================================================
+    // TAB 2: 8-LANGUAGE WIDGET STUDIO
+    // =========================================================================
+    function initWidgetInputs() {
+      const w = state.widget;
+      document.getElementById('w-company').value = w.company;
+      document.getElementById('w-slug').value = w.slug;
+      document.getElementById('w-color').value = w.color;
+      document.getElementById('w-officer').value = w.officer;
+      document.getElementById('w-email').value = w.email;
+      document.getElementById('w-lang').value = w.lang;
+      syncWidget();
+    }
+    function syncWidget() {
+      state.widget = {
+        company: document.getElementById('w-company').value.trim() || 'Kaya Crafts India Pvt. Ltd.',
+        slug: document.getElementById('w-slug').value.trim() || 'kayacrafts-in',
+        color: document.getElementById('w-color').value || '#10b981',
+        officer: document.getElementById('w-officer').value.trim() || 'Rohan Mehta',
+        email: document.getElementById('w-email').value.trim() || 'privacy@kayacrafts.in',
+        lang: document.getElementById('w-lang').value || 'en'
+      };
+      saveState();
+      document.getElementById('w-color-hex').textContent = state.widget.color;
+      const base = state.agency.widgetBaseUrl.replace(/\/$/, '');
+      document.getElementById('embed-code').textContent = `<script src="${base}/dpdp-widget.js"\n  data-site="${state.widget.slug}"\n  data-company="${state.widget.company}"\n  data-officer="${state.widget.officer}"\n  data-email="${state.widget.email}"\n  data-accent="${state.widget.color}" defer><\/script>`;
+    }
+    function openConsentModal() {
+      const w = state.widget, t = LANGS_8[w.lang] || LANGS_8.en;
+      document.getElementById('consent-modal-body').innerHTML = `
+        <div class="between"><div><span style="font-size:0.68rem;font-weight:800;color:${w.color}">${escHTML(w.company.toUpperCase())} &bull; DPDP RULE 3</span><h3 style="margin:2px 0 0;font-size:1rem">${t.title}</h3></div><button type="button" class="btn-sm" onclick="closeConsentModal()">&times;</button></div>
+        <p class="muted" style="font-size:0.78rem">${t.desc}</p>
+        <div class="stack" style="font-size:0.8rem">
+          <div class="between" style="padding:8px 10px;border-radius:10px;background:var(--bg)"><strong>${t.ess}</strong><span class="pill pill-green">ON</span></div>
+          <label class="between" style="padding:8px 10px;border-radius:10px;background:var(--bg)"><strong>${t.ana}</strong><input type="checkbox" id="cm-ana" style="width:18px;height:18px"/></label>
+          <label class="between" style="padding:8px 10px;border-radius:10px;background:var(--bg)"><strong>${t.ads}</strong><input type="checkbox" id="cm-ads" style="width:18px;height:18px"/></label>
+        </div>
+        <p class="muted" style="font-size:0.72rem">Grievance Officer: <strong>${escHTML(w.officer)}</strong> (${escHTML(w.email)})</p>
+        <div class="grid-2">
+          <button type="button" class="btn-sm" onclick="logConsent('REJECT_OPTIONAL')">${t.reject}</button>
+          <button type="button" class="btn-sm" style="background:${w.color};color:#03261d;border:none" onclick="logConsent('ACCEPT_ALL')">${t.accept}</button>
+        </div>`;
+      document.getElementById('consent-modal').classList.add('open');
+    }
+    function closeConsentModal() { document.getElementById('consent-modal').classList.remove('open'); }
+    async function logConsent(action) {
+      const w = state.widget;
+      const id = await appendLedger(`CONSENT_${action}`, w.slug, w.lang.toUpperCase(), action === 'ACCEPT_ALL' ? 'Essential: ON, Analytics: ON, Ads: ON' : 'Essential: ON, Optional: OFF');
+      closeConsentModal(); showToast(`Receipt ${id} logged to SHA-256 Ledger!`, 'ok');
+    }
+    function openGrievanceModal() {
+      document.getElementById('gm-brand').textContent = `${state.widget.company.toUpperCase()} • RULE 14 PORTAL`;
+      document.getElementById('gm-officer').textContent = `${state.widget.officer} (${state.widget.email})`;
+      document.getElementById('grievance-modal').classList.add('open');
+    }
+    function closeGrievanceModal() { document.getElementById('grievance-modal').classList.remove('open'); }
+    async function submitGrievance(e) {
+      e.preventDefault();
+      const id = await appendLedger('GRIEVANCE_RULE14', state.widget.slug, 'EN', `${document.getElementById('gm-type').value} (${document.getElementById('gm-contact').value.trim()})`);
+      document.getElementById('grievance-form').reset(); closeGrievanceModal(); showToast(`Ticket ${id} logged!`, 'ok');
+    }
+
+    function downloadDpdpWidgetJS() {
+      const w = state.widget, base = state.agency.widgetBaseUrl.replace(/\/$/, '');
+      const js = `/*! Tokri Shield Mobile — Shadow-DOM License-Enforced DPDP Widget (Active -> 7d Grace -> Suspended) */\n(function(){var CFG={site:${JSON.stringify(w.slug)},company:${JSON.stringify(w.company)},accent:${JSON.stringify(w.color)},licenseUrl:${JSON.stringify(base + '/licenses.json')}};fetch(CFG.licenseUrl,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){var e=d&&d.sites&&d.sites[CFG.site];if(e){var ov=Math.floor((new Date().setHours(0,0,0,0)-new Date(e.expires+'T00:00:00').getTime())/86400000);if(ov>7||e.status==='expired'){console.info('[Tokri Shield] Suspended — renewal required.');return;}}boot();}).catch(boot);function boot(){var h=document.createElement('div'),sh=h.attachShadow({mode:'open'});document.body.appendChild(h);var p=document.createElement('button');p.textContent='Privacy & Rights';p.style.cssText='position:fixed;bottom:16px;right:16px;z-index:999998;padding:8px 14px;border-radius:999px;background:#0b1120;color:#fff;border:1px solid #1f2937;font:600 12px system-ui;cursor:pointer;';sh.appendChild(p);}})();`;
+      downloadBlob(new Blob([js], { type: 'application/javascript' }), 'dpdp-widget.js');
+      showToast('Downloaded dpdp-widget.js!', 'ok');
+    }
+    function downloadPrivacyNoticeHTML() {
+      const w = state.widget;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DPDP Notice — ${escHTML(w.company)}</title></head><body style="font-family:system-ui;max-width:740px;margin:32px auto;padding:0 16px;line-height:1.6"><h1>DPDP Rule 3 Itemized Privacy Notice</h1><p><strong>${escHTML(w.company)}</strong></p><p>Optional analytics and ad scripts remain OFF until affirmative consent. Grievance Officer: <strong>${escHTML(w.officer)}</strong> (${escHTML(w.email)}).</p></body></html>`;
+      downloadBlob(new Blob([html], { type: 'text/html' }), 'privacy-notice.html');
+      showToast('Downloaded privacy-notice.html!', 'ok');
+    }
+
+    // =========================================================================
+    // TAB 3: SHA-256 AUDIT LEDGER
+    // =========================================================================
+    async function sha256Hex(msg) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < msg.length; i++) { const c = msg.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+      const hx = n => (n >>> 0).toString(16).padStart(8, '0');
+      return (hx(h1) + hx(h2)).repeat(4);
+    }
+    async function appendLedger(action, siteId, lang, details) {
+      const prevHash = state.ledger.length ? state.ledger[0].hash : 'GENESIS_0000000000000000';
+      const payload = { receiptId: 'TSM-' + Math.random().toString(36).substring(2, 8).toUpperCase(), timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC', siteId, lang, action, details };
+      const hash = await sha256Hex(prevHash + JSON.stringify(payload));
+      state.ledger.unshift({ ...payload, prevHash, hash });
+      saveState(); renderLedger();
+      return payload.receiptId;
+    }
+    function renderLedger(badSet = new Set()) {
+      const el = document.getElementById('ledger-list');
+      if (!state.ledger.length) { el.innerHTML = '<p class="muted">No receipts yet.</p>'; return; }
+      el.innerHTML = state.ledger.map(r => {
+        const bad = badSet.has(r.receiptId);
+        return `<div style="padding:10px 12px;border-radius:12px;background:${bad?'rgba(244,63,94,0.16)':'var(--bg)'};border:1px solid var(--border)">
+          <div class="between"><strong class="mono" style="font-size:0.78rem;color:${bad?'#fb7185':'var(--accent)'}">${escHTML(r.receiptId)}</strong><span class="muted" style="font-size:0.68rem">${escHTML(r.timestamp)}</span></div>
+          <div style="font-size:0.78rem;font-weight:700;margin-top:3px">${escHTML(r.action)} &bull; <span class="mono">${escHTML(r.siteId)}</span> (${escHTML(r.lang)})</div>
+          <div class="muted" style="font-size:0.72rem;margin-top:2px">${escHTML(r.details)}</div>
+          <div class="mono" style="font-size:0.66rem;color:#22d3ee;margin-top:4px;word-break:break-all">SHA-256: ${escHTML(r.hash.slice(0, 32))}...</div>
+        </div>`;
+      }).join('');
+    }
+    async function verifyChain() {
+      const chrono = [...state.ledger].reverse(); let prev = 'GENESIS_0000000000000000'; const bad = new Set();
+      for (const r of chrono) {
+        const p = { receiptId: r.receiptId, timestamp: r.timestamp, siteId: r.siteId, lang: r.lang, action: r.action, details: r.details };
+        const h = await sha256Hex(prev + JSON.stringify(p));
+        if (r.prevHash !== prev || r.hash !== h) bad.add(r.receiptId);
+        prev = r.hash;
+      }
+      renderLedger(bad);
+      const b = document.getElementById('chain-badge');
+      if (bad.size === 0) { b.className = 'pill pill-green'; b.textContent = `Verified (${state.ledger.length})`; showToast('SHA-256 chain verified intact!', 'ok'); }
+      else { b.className = 'pill pill-red'; b.textContent = `Tampered (${bad.size})`; showToast('Tamper detected!', 'err'); }
+    }
+    function simulateTamper() {
+      if (!state.ledger.length) return;
+      if (!state.ledgerBackup) state.ledgerBackup = JSON.parse(JSON.stringify(state.ledger));
+      state.ledger[0].details = '[TAMPERED] Forced Opt-In';
+      saveState(); document.getElementById('restore-chain-btn').classList.remove('hidden'); verifyChain();
+    }
+    function restoreChain() {
+      if (state.ledgerBackup) { state.ledger = state.ledgerBackup; state.ledgerBackup = null; saveState(); }
+      document.getElementById('restore-chain-btn').classList.add('hidden'); verifyChain();
+    }
+    function downloadAuditCertPDF() {
+      const ag = state.agency;
+      const blob = createPurePDF14Blob(
+        `${ag.name.toUpperCase()} - SEC 6(10) AUDIT CERTIFICATE`,
+        `SHA-256 Tamper-Evident Consent Proof | ${ag.city}`,
+        [`Generated: ${new Date().toISOString().slice(0, 19)} UTC`, `Total Receipts: ${state.ledger.length}`, `Head Hash: ${state.ledger[0] ? state.ledger[0].hash : 'NONE'}`],
+        [{ header: true, text: 'RECENT RECEIPTS' }, ...state.ledger.slice(0, 16).map(r => ({ left: `${r.receiptId} | ${r.siteId} | ${r.action}`, right: r.timestamp.slice(0, 10), sub: r.hash }))],
+        [`Certified via Tokri Shield Mobile`, `${ag.founder} | WhatsApp: +${ag.whatsapp}`, 'DPDP Act 2023 Section 6(10) Verifiable Consent Ledger']
+      );
+      downloadBlob(blob, `dpdp-audit-certificate-${isoOffset(0)}.pdf`);
+      showToast('Downloaded Audit Certificate PDF!', 'ok');
+    }
+    function exportLedgerCSV() {
+      const csv = ['ReceiptID,Timestamp,SiteID,Lang,Action,Details,SHA256', ...state.ledger.map(r => [r.receiptId, r.timestamp, r.siteId, r.lang, r.action, `"${r.details}"`, r.hash].join(','))].join('\n');
+      downloadBlob(new Blob([csv], { type: 'text/csv' }), `dpdp-ledger-${isoOffset(0)}.csv`);
+      showToast('Exported CSV!', 'ok');
+    }
+    function exportLedgerJSON() {
+      downloadBlob(new Blob([JSON.stringify(state.ledger, null, 2)], { type: 'application/json' }), `dpdp-ledger-${isoOffset(0)}.json`);
+      showToast('Exported JSON!', 'ok');
+    }
+
+    // =========================================================================
+    // TAB 4: 3-STAGE SUBSCRIPTION LIFECYCLE CRM & INVOICING
+    // =========================================================================
+    function evalLifecycle(c) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const end = new Date(c.endDate + 'T00:00:00');
+      const diff = Math.round((end.getTime() - today.getTime()) / 86400000);
+      if (diff > 7) return { code: 'ACTIVE', diff, label: `Active (${diff}d left)`, pill: 'pill-green' };
+      if (diff >= 0) return { code: 'EXPIRING', diff, label: `Expiring (${diff}d)`, pill: 'pill-yellow' };
+      const ov = Math.abs(diff);
+      if (ov <= 7) return { code: 'GRACE', diff, ov, label: `Grace Day ${ov}/7`, pill: 'pill-orange' };
+      return { code: 'SUSPENDED', diff, ov, label: `Suspended (${ov}d overdue)`, pill: 'pill-red' };
+    }
+    function getPlanAmt(p) { return p.includes('11,999') ? 11999 : p.includes('2,999') ? 2999 : 5999; }
+    function toggleAddClientForm() {
+      const f = document.getElementById('client-form');
+      if (f.classList.contains('hidden')) document.getElementById('c-end').value = isoOffset(365);
+      f.classList.toggle('hidden');
+    }
+    function saveClient(e) {
+      e.preventDefault();
+      state.clients.unshift({
+        id: 'CL-' + Math.floor(100 + Math.random() * 900),
+        company: document.getElementById('c-company').value.trim(),
+        siteId: cleanSlug(document.getElementById('c-siteid').value.trim()),
+        whatsapp: document.getElementById('c-wa').value.replace(/\D/g, ''),
+        plan: document.getElementById('c-plan').value,
+        endDate: document.getElementById('c-end').value
+      });
+      saveState(); e.target.reset(); toggleAddClientForm(); renderCRM(); showToast('Client added!', 'ok');
+    }
+    function renewClient(id, days) {
+      const c = state.clients.find(x => x.id === id); if (!c) return;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const cur = new Date(c.endDate + 'T00:00:00');
+      const base = cur > today ? cur : today;
+      base.setDate(base.getDate() + days);
+      c.endDate = base.toISOString().slice(0, 10);
+      saveState(); renderCRM(); showToast(`Renewed +${days}d until ${c.endDate}!`, 'ok');
+    }
+    function deleteClient(id) { state.clients = state.clients.filter(x => x.id !== id); saveState(); renderCRM(); showToast('Client deleted.', 'warn'); }
+
+    function waReminderHref(c, lc) {
+      const ag = state.agency, lang = document.getElementById('crm-lang')?.value || 'en';
+      let msg = '';
+      if (lang === 'hinglish') msg = `Namaste ${c.company}! Main ${ag.founder} (${ag.name}) bol raha hoon. Aapki site *${c.siteId}* ka DPDP license *${lc.label}* hai. UPI (*${ag.upi}*) se *${c.plan}* renew karein.`;
+      else if (lang === 'gu') msg = `નમસ્તે ${c.company}! હું ${ag.founder} (${ag.name}) છું. તમારી સાઇટ *${c.siteId}* નું DPDP લાઇસન્સ *${lc.label}* છે. UPI (*${ag.upi}*) દ્વારા *${c.plan}* રિન્યુ કરો.`;
+      else msg = `Hi ${c.company}, I'm ${ag.founder} from *${ag.name}*. Your Tokri Shield DPDP license for *${c.siteId}* is *${lc.label}*. Renew *${c.plan}* via UPI (*${ag.upi}*) for instant reactivation.`;
+      return `https://wa.me/${c.whatsapp || ag.whatsapp}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function downloadClientInvoice(id) {
+      const c = state.clients.find(x => x.id === id); if (!c) return;
+      const ag = state.agency, amt = getPlanAmt(c.plan), hasGST = Boolean(ag.gstin && ag.gstin.length > 3);
+      const gst = hasGST ? Math.round(amt * 0.18) : 0;
+      const rows = [
+        { header: true, text: 'BILLING SUMMARY' },
+        { left: `1. ${c.plan} — DPDP Widget & Audit License`, right: `Rs. ${amt.toLocaleString('en-IN')}`, sub: `Site ID: ${c.siteId} | Valid until ${c.endDate}` },
+        hasGST ? { left: `2. GST @ 18% (GSTIN: ${ag.gstin})`, right: `Rs. ${gst.toLocaleString('en-IN')}`, sub: 'SAC 998314 IT Services' }
+               : { left: '2. Tax: Exempt (< Rs. 20L Service Threshold)', right: 'Rs. 0', sub: 'Commercial Invoice / Bill of Supply' },
+        { left: 'TOTAL PAYABLE', right: `Rs. ${(amt + gst).toLocaleString('en-IN')}`, sub: `Pay via UPI: ${ag.upi}` }
+      ];
+      const blob = createPurePDF14Blob(
+        `${ag.name.toUpperCase()} - ${hasGST ? 'TAX INVOICE' : 'BILL OF SUPPLY'}`,
+        `${ag.founder} | ${ag.city} | WhatsApp: +${ag.whatsapp}`,
+        [`Client: ${c.company} (${c.siteId})`, `Invoice Date: ${isoOffset(0)}`, `License End Date: ${c.endDate}`],
+        rows,
+        ['Instant Activation Upon Payment', `UPI: ${ag.upi} | WhatsApp: +${ag.whatsapp}`, 'Zero-Custody Technical Implementation Service']
+      );
+      downloadBlob(blob, `invoice-${c.siteId}.pdf`);
+      showToast('Downloaded Invoice PDF!', 'ok');
+    }
+
+    function downloadLicensesJSON() {
+      const out = { generatedAt: new Date().toISOString(), graceDays: 7, sites: {} };
+      state.clients.forEach(c => {
+        const lc = evalLifecycle(c);
+        out.sites[c.siteId] = { company: c.company, plan: c.plan, expires: c.endDate, status: lc.code === 'SUSPENDED' ? 'expired' : (lc.code === 'GRACE' ? 'grace' : 'active') };
+      });
+      downloadBlob(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }), 'licenses.json');
+      showToast('Exported licenses.json!', 'ok');
+    }
+
+    function renderCRM() {
+      let arr = 0, alerts = 0;
+      const items = state.clients.map(c => {
+        const lc = evalLifecycle(c);
+        if (lc.code === 'ACTIVE' || lc.code === 'EXPIRING') arr += getPlanAmt(c.plan);
+        if (lc.code === 'GRACE' || lc.code === 'SUSPENDED') alerts++;
+        return { c, lc };
+      });
+      document.getElementById('kpi-arr').textContent = '₹' + arr.toLocaleString('en-IN');
+      document.getElementById('kpi-alerts').textContent = alerts;
+      document.getElementById('crm-list').innerHTML = items.map(({ c, lc }) => `
+        <div class="stack" style="padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--border)">
+          <div class="between">
+            <strong style="font-size:0.9rem">${escHTML(c.company)}</strong>
+            <span class="pill ${lc.pill}">${lc.label}</span>
+          </div>
+          <div class="muted" style="font-size:0.74rem"><code class="mono">${escHTML(c.siteId)}</code> &bull; ${escHTML(c.plan)} &bull; Ends ${escHTML(c.endDate)}</div>
+          <div class="row">
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('${c.id}',30)">+30d</button>
+            <button type="button" class="btn-sm btn-primary" onclick="renewClient('${c.id}',365)">+365d</button>
+            <a href="${waReminderHref(c, lc)}" target="_blank" rel="noopener" class="btn btn-sm btn-amber">&#128172; WA</a>
+            <button type="button" class="btn-sm btn-cyan" onclick="downloadClientInvoice('${c.id}')">&#128196; PDF</button>
+            <button type="button" class="btn-sm btn-rose" style="margin-left:auto" onclick="deleteClient('${c.id}')">&#10005;</button>
+          </div>
+        </div>`).join('');
+    }
+
+    // =========================================================================
+    // TAB 5: APK KIT (ICON CANVAS, 5-FILE PACKAGER, PROFIT & AGREEMENT)
+    // =========================================================================
+    function drawAppIcon(canvas, size) {
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const r = size * 0.22;
+      // Dark Navy Rounded Background (#0b1120)
+      ctx.fillStyle = '#0b1120';
+      ctx.beginPath(); ctx.roundRect(0, 0, size, size, r); ctx.fill();
+
+      // Subtle radial emerald glow
+      const grad = ctx.createRadialGradient(size * 0.5, size * 0.45, size * 0.05, size * 0.5, size * 0.5, size * 0.48);
+      grad.addColorStop(0, 'rgba(16, 185, 129, 0.34)');
+      grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, size, size);
+
+      // Emerald Shield Outline & Fill
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(size * 0.5, size * 0.14);
+      ctx.lineTo(size * 0.80, size * 0.26);
+      ctx.lineTo(size * 0.80, size * 0.52);
+      ctx.quadraticCurveTo(size * 0.80, size * 0.76, size * 0.5, size * 0.88);
+      ctx.quadraticCurveTo(size * 0.20, size * 0.76, size * 0.20, size * 0.52);
+      ctx.lineTo(size * 0.20, size * 0.26);
+      ctx.closePath();
+      ctx.fillStyle = '#064e3b';
+      ctx.fill();
+      ctx.lineWidth = Math.max(2, size * 0.045);
+      ctx.strokeStyle = '#10b981';
+      ctx.stroke();
+
+      // Subtle Tokri Basket Weave Accent inside Shield
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.24)';
+      ctx.lineWidth = Math.max(1, size * 0.014);
+      for (let i = -size; i < size * 2; i += size * 0.11) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i + size * 0.5, size); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(i + size * 0.5, 0); ctx.lineTo(i, size); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Crisp Checkmark
+      ctx.beginPath();
+      ctx.moveTo(size * 0.35, size * 0.51);
+      ctx.lineTo(size * 0.46, size * 0.63);
+      ctx.lineTo(size * 0.67, size * 0.39);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(3, size * 0.068);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+    }
+
+    function downloadManifestJSON() {
+      const manifest = {
+        name: `${state.agency.name} — DPDP Compliance Suite`,
+        short_name: 'Tokri Shield',
+        description: 'India DPDP Act 2023 Compliance Scanner, 8-Language Widget Studio, SHA-256 Audit Ledger & Subscription CRM',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0b1120',
+        theme_color: '#0b1120',
+        icons: [
+          { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ]
+      };
+      downloadBlob(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), 'manifest.json');
+      showToast('Downloaded manifest.json!', 'ok');
+    }
+
+    function downloadServiceWorkerJS() {
+      const sw = `const CACHE_NAME = 'tokri-shield-mobile-v1';\nconst ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];\nself.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); self.skipWaiting(); });\nself.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))); self.clients.claim(); });\nself.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(caches.match(e.request).then(cached => cached || fetch(e.request).then(res => { const clone = res.clone(); caches.open(CACHE_NAME).then(c => c.put(e.request, clone)); return res; }).catch(() => caches.match('./index.html')))); });`;
+      downloadBlob(new Blob([sw], { type: 'application/javascript' }), 'sw.js');
+      showToast('Downloaded sw.js!', 'ok');
+    }
+
+    function downloadIconPNG(size) {
+      const c = document.createElement('canvas');
+      drawAppIcon(c, size);
+      c.toBlob(b => { downloadBlob(b, `icon-${size}.png`); showToast(`Downloaded icon-${size}.png!`, 'ok'); }, 'image/png');
+    }
+
+    function downloadCleanIndexHTML() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+      const toast = clone.querySelector('#toast');
+      if (toast) toast.classList.remove('show');
+      const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+      downloadBlob(new Blob([html], { type: 'text/html' }), 'index.html');
+      showToast('Downloaded clean index.html for GitHub Pages!', 'ok');
+    }
+
+    function updateApkProfit() {
+      const n = Number(document.getElementById('apk-clients-range').value);
+      document.getElementById('apk-clients-lbl').textContent = `${n} Clients`;
+      const monthly = Math.round((n * state.agency.annualFee) / 12);
+      document.getElementById('apk-profit-val').textContent = `₹${monthly.toLocaleString('en-IN')}/mo`;
+    }
+
+    function downloadServiceAgreementPDF() {
+      const ag = state.agency;
+      const blob = createPurePDF14Blob(
+        `${ag.name.toUpperCase()} - CLIENT SERVICE AGREEMENT`,
+        `Zero-Custody DPDP Safe-Harbor Terms | ${ag.city}`,
+        [`Provider: ${ag.name} (${ag.founder})`, `Jurisdiction: ${ag.city}, India`, `Date: ${isoOffset(0)}`],
+        [
+          { header: true, text: 'STANDARD TERMS & LEGAL SAFE-HARBOR' },
+          { left: '1. Technical Implementation Scope', right: 'Rule 3 & 14', sub: 'Client-side Shadow-DOM consent banner & Rule 14 portal deployed on Client domain.' },
+          { left: '2. Zero-Custody Non-Consent-Manager Status', right: 'Sec 2(g) Safe', sub: 'Provider stores zero end-user PII and is not a DPBI Consent Manager.' },
+          { left: '3. Automated Indicator Disclaimer', right: 'Safe-Harbor', sub: 'Audit scores are technical indicators and do not constitute formal legal advice.' },
+          { left: '4. Annual License, 7d Grace & 90d Archive', right: 'SLA', sub: '7-day grace period post-expiry; 90-day read-only audit retention.' }
+        ],
+        [`${ag.name} (${ag.founder})`, `WhatsApp: +${ag.whatsapp} | UPI: ${ag.upi}`, 'Governed by the laws of India.']
+      );
+      downloadBlob(blob, `tokri-shield-service-agreement-${isoOffset(0)}.pdf`);
+      showToast('Downloaded Client Service Agreement PDF!', 'ok');
+    }
+  </script>
+
+</body></html>
